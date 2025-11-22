@@ -1,0 +1,177 @@
+/* 🔹 Reset general */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+  background-color: #f5f7fa;
+  color: #333;
+}
+
+/* 🔹 Header del administrador */
+.admin-header {
+  background-color: #0d47a1;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 40px;
+  height: 70px
+}
+
+.admin-header .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-header .logo img {
+  height: 90px;   /* 🔹 antes 55px */
+  width: auto;
+  transition: transform 0.3s ease;
+  margin-right: 8px;
+}
+
+
+.admin-header .logo img:hover {
+  transform: scale(1.05);
+}
+
+.admin-header h1 {
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+
+.admin-header nav ul {
+  list-style: none;
+}
+
+.admin-header nav ul li {
+  display: inline;
+}
+
+.admin-header nav a {
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s;
+}
+
+.admin-header nav a:hover {
+  color: #ffeb3b;
+}
+
+/* 🔹 Contenido principal */
+.admin-main {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.admin-main h2 {
+  color: #0d47a1;
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+.admin-main p {
+  font-size: 1.1rem;
+  margin-bottom: 40px;
+  color: #555;
+}
+
+/* 🔹 Tarjetas */
+.admin-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 25px;
+  justify-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.card {
+  background-color: white;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  width: 220px;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card i {
+  font-size: 2.5rem;
+  color: #0d47a1;
+  margin-bottom: 10px;
+}
+
+.card h3 {
+  color: #0d47a1;
+  margin-bottom: 10px;
+}
+
+.card p {
+  font-size: 0.95rem;
+  color: #666;
+  margin-bottom: 15px;
+}
+
+.btn-card {
+  display: inline-block;
+  padding: 8px 18px;
+  background-color: #0d47a1;
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  transition: background-color 0.3s, transform 0.3s;
+}
+
+.btn-card:hover {
+  background-color: #1565c0;
+  transform: scale(1.05);
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+/* 🔹 Footer */
+footer {
+  text-align: center;
+  padding: 15px 0;
+  background-color: #0d47a1;
+  color: white;
+  margin-top: 40px;
+  font-size: 0.9rem;
+}
+
+/* 🔹 Responsividad */
+@media (max-width: 768px) {
+  .admin-header {
+    flex-direction: column;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .admin-header .logo img {
+    height: 45px;
+  }
+
+  .admin-main h2 {
+    font-size: 1.5rem;
+  }
+
+  .admin-cards {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+  }
+
+  .card {
+    width: 100%;
+  }
+}

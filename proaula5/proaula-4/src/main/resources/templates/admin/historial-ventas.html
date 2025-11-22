@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo}">Historial de Ventas</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/styleUsuario.css}">
+
+    <style>
+        /* --- ESTILOS DE ENCABEZADO COPIADOS DE listar-usuarios --- */
+        .user-container { display: block; width: 100%; }
+
+        /* Estilos del Encabezado de Administración */
+        .admin-header {
+            background-color: #0d47a1; /* Azul oscuro */
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .admin-header .logo-title { display: flex; align-items: center; gap: 20px; }
+        .admin-header .logo img { width: 30px; }
+
+        .admin-header h1 {
+            font-size: 1.5rem;
+            margin: 0;
+            font-weight: 600;
+            color: white;
+        }
+
+        /* Estilos de Acciones del Header */
+        .actions a {
+            color: white; text-decoration: none;
+            padding: 8px 15px; border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn-regresar { background: #ffc107; color: #333 !important; }
+        .btn-regresar:hover { background: #e0a800; }
+
+        .btn-logout { background: #dc3545; }
+        .btn-logout:hover { background: #c82333; }
+
+        .main-content { padding: 40px; max-width: 1200px; margin: auto; }
+
+        /* --- ESTILOS ESPECÍFICOS DE LA TABLA DE VENTAS --- */
+        .ventas-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .ventas-table th {
+            background: #f8f9fa; /* Color consistente con la tabla de usuarios */
+            color: #0d47a1;
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .ventas-table td {
+            padding: 12px 15px;
+            font-size: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .ventas-table tr:hover {
+            background: #f3f4f6;
+        }
+        .btn-detalles {
+            background: #0d47a1; /* Usando el color primario de Admin */
+            color: #fff;
+            padding: 7px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        .btn-detalles:hover {
+            background: #0a3d91;
+        }
+
+        /* --- MODAL Y DETALLES (Mantenidos) --- */
+        .modal-bg {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.55); backdrop-filter: blur(4px);
+            justify-content: center; align-items: center; z-index: 2000;
+        }
+        .modal {
+            background: #ffffff; width: 550px; max-width: 90vw;
+            border-radius: 18px; padding: 30px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+            animation: fadeIn 0.3s; position: relative;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-bottom: 15px; border-bottom: 1px solid #eeeeee; margin-bottom: 15px;
+        }
+        .modal-title { font-size: 1.5rem; font-weight: 700; color: #1f2937; }
+        .modal-subtitle { font-size: 0.9rem; color: #6b7280; margin-top: 4px; }
+        .item-row {
+            padding: 10px 0; border-bottom: 1px dashed #e5e7eb;
+            display: grid; grid-template-columns: 3fr 1fr; gap: 15px; align-items: center;
+        }
+        .item-row:last-of-type { border-bottom: none; }
+        .item-details { display: flex; flex-direction: column; text-align: left; }
+        .item-name-full { font-weight: 600; font-size: 0.95rem; color: #374151; margin-bottom: 5px; line-height: 1.3; }
+        .item-quantity { font-size: 0.85rem; color: #6b7280; margin-top: 2px; }
+        .item-subtotal { font-weight: 700; font-size: 1rem; color: #1f2937; text-align: right; }
+        .modal-summary {
+            padding-top: 15px; margin-top: 15px; border-top: 2px solid #eeeeee;
+            display: flex; flex-direction: column;
+        }
+        .summary-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 1rem; }
+        .summary-row.final { border-top: 2px solid #1f2937; margin-top: 10px; padding-top: 10px; }
+        .summary-label { font-weight: 600; color: #374151; }
+        .summary-total { font-weight: 800; font-size: 1.5rem; color: #4F46E5; }
+        .btn-cerrar {
+            display: block; width: 100%; padding: 10px; margin-top: 20px;
+            background: #0a3d91; color: #fff; border: none; border-radius: 10px;
+            font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.3s;
+        }
+        .btn-cerrar:hover { background: #0d46a6; }
+
+    </style>
+</head>
+
+<body>
+<div class="user-container">
+
+    <header class="admin-header">
+        <div class="logo-title">
+            <div class="logo">
+                <img th:src="@{/img/Logo_UrbanFlair.png}" alt="Logo">
+            </div>
+            <h1><i class="bi bi-receipt"></i> Historial de Ventas</h1>
+        </div>
+
+        <div class="actions">
+            <a th:href="@{/Admin}" class="btn-regresar">
+                <i class="bi bi-arrow-left-circle"></i> Regresar
+            </a>
+
+            <a href="#" class="btn-logout" onclick="confirmLogout(event)">
+                <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+            </a>
+        </div>
+    </header>
+
+    <main class="main-content">
+
+        <header class="user-header" style="margin-bottom: 20px;">
+            <h1 style="font-size: 1.8rem; color: #333;">Detalle de Transacciones</h1>
+            <p class="description">Consulta todas las ventas registradas por el personal.</p>
+        </header>
+
+
+        <table class="ventas-table">
+            <thead>
+            <tr>
+                <th>Código</th>
+                <th>Fecha</th>
+                <th>Registrado por</th>
+                <th>Total</th>
+                <th>Detalles</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="venta : ${ventas}">
+                <td th:text="${venta.codigoVenta}">PJFD-123</td>
+                <td th:text="${#temporals.format(venta.fechaVenta, 'dd/MM/yyyy HH:mm')}">01/01/2025</td>
+
+                <td th:text="${venta.registradoPor}">usuario@sistema.com</td>
+
+                <td th:text="${#numbers.formatDecimal(venta.totalFinal, 0, 'POINT', 2, 'COMMA')}">13,201,421.00</td>
+
+                <td>
+                    <a href="#"
+                       class="btn-detalles"
+                       th:attr="data-id=${venta.id}"
+                       onclick="mostrarModal(this.dataset.id)">
+                        Ver detalles
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div th:each="venta : ${ventas}"
+             class="modal-bg"
+             th:id="${'modal-' + venta.id}">
+
+            <div class="modal">
+
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title">Detalle de Venta</h2>
+                        <p class="modal-subtitle">
+                            Código: <span th:text="${venta.codigoVenta}"></span> |
+                            Fecha: <span th:text="${#temporals.format(venta.fechaVenta, 'dd/MM/yyyy')}"></span>
+                        </p>
+                        <p class="modal-subtitle">
+                            Registrado por: <span th:text="${venta.registradoPor}"></span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="modal-body">
+                    <div th:each="detalle : ${venta.detallesVenta}" class="item-row">
+
+                        <th:block th:if="${detalle.producto}">
+                            <div class="item-details">
+                                <span class="item-name-full">
+                                    <span th:text="${detalle.producto.categoria}">Categoría</span> -
+                                    <span th:text="${detalle.producto.descripcion}">Descripción</span> -
+                                    <span th:text="${detalle.producto.marca}">Marca</span> -
+                                    <span th:text="${detalle.producto.color}">Color</span> -
+                                    Talla: <span th:text="${detalle.producto.talla}">Talla</span>
+                                </span>
+
+                                <span class="item-quantity">
+                                    Cantidad: <strong th:text="${detalle.cantidad}">1</strong>
+                                    (<span th:text="${#numbers.formatDecimal(detalle.precioUnitario, 0, 'POINT', 2, 'COMMA')}">0.00</span> c/u)
+                                </span>
+                            </div>
+                        </th:block>
+
+                        <th:block th:unless="${detalle.producto}">
+                            <div class="item-details">
+                                <span class="item-name-full" style="color: red;">[ERROR: Producto no encontrado/eliminado]</span>
+                                <span class="item-quantity">Cantidad: <strong th:text="${detalle.cantidad}">1</strong></span>
+                            </div>
+                        </th:block>
+
+                        <span class="item-subtotal"
+                              th:text="${#numbers.formatDecimal(detalle.subtotal, 0, 'POINT', 2, 'COMMA')}">0.00</span>
+                    </div>
+
+                    <div class="modal-summary">
+
+                        <div class="summary-row">
+                            <span class="summary-label">SUBTOTAL ARTÍCULOS</span>
+                            <span th:text="${#numbers.formatDecimal(venta.subtotalArticulos, 0, 'POINT', 2, 'COMMA')}">0.00</span>
+                        </div>
+
+                        <div class="summary-row">
+                            <span class="summary-label">IVA (19%)</span>
+                            <span th:text="${#numbers.formatDecimal(venta.iva, 0, 'POINT', 2, 'COMMA')}">0.00</span>
+                        </div>
+
+                        <div class="summary-row final">
+                            <span class="summary-label">TOTAL FINAL</span>
+                            <span class="summary-total"
+                                  th:text="${#numbers.formatDecimal(venta.totalFinal, 0, 'POINT', 2, 'COMMA')}">0.00</span>
+                        </div>
+                    </div>
+
+                    <button class="btn-cerrar" th:attr="onclick='cerrarModal(\'' + ${venta.id} + '\')'">Cerrar</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+    function mostrarModal(id) {
+        document.getElementById('modal-' + id).style.display = 'flex';
+    }
+
+    function cerrarModal(id) {
+        document.getElementById('modal-' + id).style.display = 'none';
+    }
+
+    function confirmLogout(event) {
+        event.preventDefault();
+        Swal.fire({
+            title: '¿Cerrar sesión?',
+            text: 'Tu sesión se cerrará.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, salir',
+            cancelButtonText: 'Cancelar'
+        }).then(r => {
+            if (r.isConfirmed) window.location.href = '/logout';
+        });
+    }
+</script>
+
+</body>
+</html>
